@@ -44,6 +44,7 @@ async function newRef() {
 
 /* ---------- App ---------- */
 const app = express();
+app.set('trust proxy', 1); // Render/hosting proxy: get the real visitor IP for rate limits
 app.use(helmet());
 app.use(cors({ origin: CLIENT_ORIGIN.split(',').map((s) => s.trim()) }));
 app.use(express.json({ limit: '20kb' }));

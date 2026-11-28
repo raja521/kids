@@ -1,0 +1,37 @@
+# Render Blueprint: creates the API (Node) and the website (static React build).
+services:
+  - type: web
+    name: kids-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGO_URI
+        sync: false        # asked for during setup
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false        # the website URL, e.g. https://kids-web.onrender.com
+
+  - type: web
+    name: kids-web
+    runtime: static
+    rootDir: client
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    routes:
+      - type: rewrite      # lets /apply and /admin work on refresh
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_API_URL
+        sync: false        # the API URL, e.g. https://kids-api.onrender.com
