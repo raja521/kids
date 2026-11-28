@@ -28,6 +28,7 @@ function Login({ onLogin }) {
           <input type="password" id="p" value={p} onChange={(e) => setP(e.target.value)} autoComplete="current-password" /></div>
         {err && <div className="alert alert-err">{t(err)}</div>}
         <button className="btn btn-blue" disabled={busy}>{t('adm_login')}</button>
+        <p className="center my"><a href="/">🏠 {t('back_home')}</a></p>
       </form>
     </main>
   );
@@ -57,7 +58,15 @@ function StatusSelect({ value, onChange }) {
   );
 }
 
-function DetailsModal({ a, token, onSaved, onAuthFail, onClose }) {
+async function deleteApp(a, token, t, onDeleted, onAuthFail) {
+  if (!window.confirm(t('adm_delete_confirm', { name: a.student_name, ref: a.ref }))) return;
+  const { ok, status, data } = await api(`/api/admin/applications/${a._id}`, { method: 'DELETE', token });
+  if (status === 401) return onAuthFail();
+  if (ok || status === 404) onDeleted(a._id);
+  else window.alert(t(data.error || 'err_server'));
+}
+
+function DetailsModal({ a, token, onSaved, onDeleted, onAuthFail, onClose }) {
   const { t } = useLang();
   const [note, setNote] = useState(a.note || '');
   const { save, msg } = useSave(token, onSaved, onAuthFail);
@@ -140,6 +149,7 @@ function DetailsModal({ a, token, onSaved, onAuthFail, onClose }) {
         </div>
         <div className="modal-foot">
           <span className="note">{msg}</span>
+          <button className="btn btn-danger btn-sm" onClick={() => deleteApp(a, token, t, onDeleted, onAuthFail)}>🗑 {t('adm_delete')}</button>
           <button className="btn btn-ghost btn-sm" onClick={onClose}>{t('adm_close')}</button>
           <button className="btn btn-blue btn-sm" onClick={() => save(a._id, { note })}>{t('adm_save')}</button>
         </div>
@@ -148,7 +158,7 @@ function DetailsModal({ a, token, onSaved, onAuthFail, onClose }) {
   );
 }
 
-function AppRow({ a, i, token, onSaved, onAuthFail, onOpen }) {
+function AppRow({ a, i, token, onSaved, onDeleted, onAuthFail, onOpen }) {
   const { t } = useLang();
   const { save, msg } = useSave(token, onSaved, onAuthFail);
   return (
@@ -163,7 +173,13 @@ function AppRow({ a, i, token, onSaved, onAuthFail, onOpen }) {
       <td className="nowrap">{t('inc_' + a.income)}</td>
       <td><StatusSelect value={a.status} onChange={(s) => save(a._id, { status: s })} />{msg && <div className="sub ok">{msg}</div>}</td>
       <td className="nowrap">{fmtDate(a.createdAt)}</td>
-      <td><button className="btn btn-blue btn-sm nowrap" onClick={onOpen}>{t('adm_details')}</button></td>
+      <td>
+        <div className="row-actions">
+          <button className="btn btn-blue btn-sm nowrap" onClick={onOpen}>{t('adm_details')}</button>
+          <button className="btn btn-danger btn-sm icon-btn" title={t('adm_delete')} aria-label={t('adm_delete')}
+            onClick={() => deleteApp(a, token, t, onDeleted, onAuthFail)}>🗑</button>
+        </div>
+      </td>
     </tr>
   );
 }
@@ -203,6 +219,7 @@ export default function Admin() {
   }, [apps, filter, search]);
 
   const updateOne = (u) => setApps((list) => list.map((x) => (x._id === u._id ? u : x)));
+  const removeOne = (id) => { setApps((list) => list.filter((x) => x._id !== id)); setOpenId((o) => (o === id ? null : o)); };
   const closeModal = useCallback(() => setOpenId(null), []);
   const openApp = apps.find((a) => a._id === openId);
 
@@ -212,6 +229,7 @@ export default function Admin() {
     <main className="wrap adm-page">
       <div className="adm-bar">
         <h1 style={{ margin: 0, flex: 1 }}>{t('adm_title')}</h1>
+        <a className="btn btn-ghost btn-sm" href="/">🏠 {t('nav_home')}</a>
         <button className="btn btn-ghost btn-sm" onClick={load} disabled={loading}>{t('adm_refresh')}</button>
         <button className="btn btn-blue btn-sm" onClick={logout}>{t('adm_logout')}</button>
       </div>
@@ -239,14 +257,14 @@ export default function Admin() {
             </thead>
             <tbody>
               {shown.map((a, i) => (
-                <AppRow key={a._id} a={a} i={i} token={token} onAuthFail={logout} onSaved={updateOne} onOpen={() => setOpenId(a._id)} />
+                <AppRow key={a._id} a={a} i={i} token={token} onAuthFail={logout} onSaved={updateOne} onDeleted={removeOne} onOpen={() => setOpenId(a._id)} />
               ))}
             </tbody>
           </table>
         </div>
       )}
       {openApp && (
-        <DetailsModal key={openApp._id} a={openApp} token={token} onAuthFail={logout} onSaved={updateOne} onClose={closeModal} />
+        <DetailsModal key={openApp._id} a={openApp} token={token} onAuthFail={logout} onSaved={updateOne} onDeleted={removeOne} onClose={closeModal} />
       )}
     </main>
   );

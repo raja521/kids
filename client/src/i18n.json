@@ -185,7 +185,9 @@
   "pts_total": "మొత్తం పాయింట్లు",
   "pts_kids": "{n} మంది",
   "pts_of": "లో",
-  "app_no": "దరఖాస్తు నం."
+  "app_no": "దరఖాస్తు నం.",
+  "adm_delete": "తొలగించు",
+  "adm_delete_confirm": "\"{name}\" (దరఖాస్తు నం. {ref}) దరఖాస్తును శాశ్వతంగా తొలగించాలా? ఇది తిరిగి రాదు."
  },
  "en": {
   "lang_btn": "తెలుగు",
@@ -373,6 +375,8 @@
   "pts_total": "Total points",
   "pts_kids": "{n} children",
   "pts_of": "of",
-  "app_no": "App. No."
+  "app_no": "App. No.",
+  "adm_delete": "Delete",
+  "adm_delete_confirm": "Permanently delete the application of \"{name}\" (App. No. {ref})? This cannot be undone."
  }
 }

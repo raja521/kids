@@ -106,6 +106,17 @@ app.get('/api/admin/applications', auth, async (req, res, next) => {
   } catch (e) { next(e); }
 });
 
+// Admin: permanently delete an application
+app.delete('/api/admin/applications/:id', auth, async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ error: 'err_not_found' });
+    const doc = await Application.findByIdAndDelete(req.params.id).lean();
+    if (!doc) return res.status(404).json({ error: 'err_not_found' });
+    console.log(`Deleted application ${doc.ref} (${doc.student_name})`);
+    res.json({ ok: true });
+  } catch (e) { next(e); }
+});
+
 // Admin: update status / note
 app.patch('/api/admin/applications/:id', auth, async (req, res, next) => {
   try {

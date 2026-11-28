@@ -345,3 +345,8 @@ legend { background: linear-gradient(90deg, #1E3A8A, #2563EB); }
 .pts-num b { color: var(--blue); font-size: 1.05rem; }
 .pts-total th, .pts-total td { border-bottom: 0; background: var(--blue-soft); color: var(--blue); font-weight: 800; }
 .adm-table .sub { white-space: nowrap; }
+.btn-danger { background: #fff; color: var(--err); border: 2px solid var(--err); box-shadow: none; }
+.btn-danger:hover { background: var(--err-soft); }
+.row-actions { display: flex; gap: 6px; align-items: center; }
+.icon-btn { width: 40px; padding: 0 !important; }
+.modal-foot .btn-danger { margin-right: auto; }
